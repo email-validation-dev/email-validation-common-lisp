@@ -4,7 +4,8 @@ Official Common Lisp client for the [email-validation.org](https://email-validat
 read credits, usage and service status, run bulk jobs (upload, wait, results, download) and verify webhook signatures.
 Portable code that needs no other library: it brings its own JSON reader and its own SHA-256, and the built-in HTTP
 transport runs the `curl` command-line tool. For Linux, macOS and other Unix systems. Tested on Armed Bear Common Lisp
-1.9.2 (OpenJDK 27) with curl 8.14.1; other Lisps, SBCL among them, have not been run yet.
+1.9.2 (OpenJDK 27) with curl 8.14.1. On SBCL it has checked an address through the live API. Other Lisps
+have not been run yet.
 
 Documentation: https://email-validation.org/docs/sdks/common-lisp/
 
@@ -13,7 +14,7 @@ Documentation: https://email-validation.org/docs/sdks/common-lisp/
 Put it where ASDF finds systems, such as `~/common-lisp/`:
 
 ```sh
-git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-common-lisp.git ~/common-lisp/email-validation-common-lisp
+git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-common-lisp.git ~/common-lisp/email-validation-common-lisp
 ```
 
 Then load it:
@@ -112,9 +113,17 @@ list is a vector, and null, for a fact the check did not find out, is `:null`.
 ## Bulk jobs
 
 ```lisp
-;; create from a list (sent as JSON)
-(ev:bulk-create client :emails '("accepted@sandbox.email-validation.org"
-                                 "no_mailbox@sandbox.email-validation.org"))
+(let* ((job (ev:bulk-create client :emails '("accepted@sandbox.email-validation.org" "catch_all@sandbox.email-validation.org")))
+       (done (ev:bulk-wait client (ev:field job "id")
+                           :timeout 3600
+                           :on-progress (lambda (job) (format t "~a~%" (ev:field job "status")))))
+       (id (ev:field done "id")))
+  (if (equal (ev:field done "status") "completed")
+      ;; all rows, to a file, streamed: mail only the rows whose ev_action is "send"
+      (ev:bulk-download client id "results.csv")
+      ;; failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+      ;; (buy credits, then (ev:bulk-start client id))
+      (error "job ~a: ~a (~a)" id (ev:field done "status") (ev:field done "error_code"))))
 ```
 
 Each block creates one job: copy one of them, not several (every create is a new job, and a job that starts uses

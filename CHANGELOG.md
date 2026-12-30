@@ -4,6 +4,14 @@ All notable changes to the Common Lisp SDK (`email-validation-sdk`). The format 
 Changelog](https://keepachangelog.com/en/1.1.0/) and the SDK uses [Semantic Versioning](https://semver.org/): a new
 vocabulary value, option or operation is a minor release; a removed or renamed public symbol is a major one.
 
+## [1.0.2] - 2026-12-30
+
+### Changed
+
+- The README's first bulk example waits for the job, saves the results and stops with an error when the job did not
+  complete. It also says how to load ASDF in a script, and that the SDK ran on SBCL. Only the version number changes
+  in the code.
+
 ## [1.0.1] - 2026-12-30
 
 ### Fixed
