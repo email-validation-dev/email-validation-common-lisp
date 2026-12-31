@@ -14,7 +14,7 @@ Documentation: https://email-validation.org/docs/sdks/common-lisp/
 Put it where ASDF finds systems, such as `~/common-lisp/`:
 
 ```sh
-git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-common-lisp.git ~/common-lisp/email-validation-common-lisp
+git clone --depth 1 --branch v1.0.3 https://github.com/email-validation-dev/email-validation-common-lisp.git ~/common-lisp/email-validation-common-lisp
 ```
 
 Then load it:

@@ -2,7 +2,7 @@
 
 (in-package #:email-validation)
 
-(defparameter +version+ "1.0.2" "The version of this SDK, sent in the User-Agent header.")
+(defparameter +version+ "1.0.3" "The version of this SDK, sent in the User-Agent header.")
 (defparameter +default-base-url+ "https://api.email-validation.org")
 (defparameter +eu-base-url+ "https://api-eu.email-validation.org"
   "EU data residency: the same API, validated and stored in the EU.")

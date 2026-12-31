@@ -5,7 +5,7 @@
   :homepage "https://email-validation.org/docs/sdks/common-lisp/"
   :author "email-validation.org <support@email-validation.org>"
   :license "MIT"
-  :version "1.0.2"
+  :version "1.0.3"
   :depends-on ("uiop")
   :pathname "src/"
   :serial t

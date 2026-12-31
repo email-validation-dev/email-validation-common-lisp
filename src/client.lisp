@@ -178,23 +178,25 @@ characters stand for themselves; a plist, or nil."
 (defun failure-of (class status code message &rest more)
   (apply #'make-condition class :status status :code code :message message more))
 
-(defun quotes-key-p (client text)
-  "Whether TEXT holds 12 characters of the client's key in a row, or a shorter key as a whole: a proxy in front of the API
-can repeat the request, and with it the key."
+(defun quotes-request-p (client text)
+  "Whether TEXT holds 12 characters of the client's key in a row, a shorter key as a whole, or an address (@, or the %40
+a URL has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs."
   (let* ((key (client-key client))
          (run (min 12 (length key))))
-    (loop for start from 0 to (- (length key) run)
-          thereis (search key text :start1 start :end1 (+ start run)))))
+    (or (find #\@ text)
+        (search "%40" text)
+        (loop for start from 0 to (- (length key) run)
+              thereis (search key text :start1 start :end1 (+ start run))))))
 
 (defun without-key (client response)
-  "The answer without the headers that quote the key: a request id goes into errors."
+  "The answer without the headers that quote the key or an address: a request id goes into errors."
   (make-response (response-status response)
-                 :headers (remove-if (lambda (header) (quotes-key-p client (princ-to-string (cdr header))))
+                 :headers (remove-if (lambda (header) (quotes-request-p client (princ-to-string (cdr header))))
                                      (response-headers response))
                  :body (response-body response)))
 
 (defun answer-error (client response)
-  "The condition of an answer outside 2xx. A message or request id that quotes the key is left out."
+  "The condition of an answer outside 2xx. A message or request id that quotes the key or an address is left out."
   (let* ((status (response-status response))
          (body (response-body response))
          (envelope (field (read-json (if (stringp body) (utf-8-octets body) (or body #()))) "error"))
@@ -205,9 +207,9 @@ can repeat the request, and with it the key."
     (failure-of (class-of-status status) status
                 (if known code "unexpected_response")
                 (cond ((not known) (format nil "Unexpected HTTP ~d from the API." status))
-                      ((and (stringp message) (not (quotes-key-p client message))) message)
+                      ((and (stringp message) (not (quotes-request-p client message))) message)
                       (t code))
-                :request-id (if (and known (stringp request-id) (not (quotes-key-p client request-id)))
+                :request-id (if (and known (stringp request-id) (not (quotes-request-p client request-id)))
                                 request-id
                                 (header response "X-Request-Id"))
                 :retry-after (parse-retry-after (header response "Retry-After") (funcall *now*)))))
